@@ -2,10 +2,9 @@ import { defineStore } from "pinia";
 import { ref } from "vue";
 import type { PageSchema } from "../types/schema";
 
-const CURRENT_VERSION = '1'
 export const useEditorStore=defineStore('editor',()=>{
   const schema=ref<PageSchema>({
-    version:CURRENT_VERSION,
+    version:'1',
     components:[]
   })
   const selectedId=ref<string>()
