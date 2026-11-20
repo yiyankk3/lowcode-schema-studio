@@ -2,12 +2,25 @@
   <div class="all">
     <aside class="material">
       <p>物料</p>
-      <div class="materialItem" v-for="item in materialList" :key="item.type">
+      <!-- :group和物料栏同名editor -->
+      <!-- pull:clone拖出的是副本 -->
+      <!-- put:禁止被拖回物料栏 -->
+      <VueDraggable 
+        v-model="materialList"
+        :group="{ name: 'editor', pull: 'clone', put: false }"
+        :sort="false"
+        >
+        <div class="materialItem" v-for="item in materialList" :key="item.type">
         {{ item.label }}
       </div>
+      </VueDraggable>
     </aside>
     <main class="canva">
-      <p>从左侧拖入组件开始搭建</p>
+      <CanvasRenderer 
+      v-model="editorStore.schema.components" 
+      :editable="true"
+      @component-add="(type,index)=>editorStore.addComponent(type,index)"
+      />
     </main>
     <aside class="attribute">
       <p>未选中组件</p>
@@ -16,12 +29,21 @@
 </template>
 
 <script setup lang="ts">
-const materialList=[
-  {type:'text',label:'文本'},
-  {type:'button',label:'按钮'},
-  {type:'picture',label:'图片'},
-  {type:'card',label:'卡片'}
-]
+import CanvasRenderer from './components/renderer/CanvasRenderer.vue';
+import { componentConfig } from './config/componentConfig.ts';
+import type { ComponentType } from './types/schema.ts';
+import { useEditorStore } from './stores/editor';
+import { ref } from 'vue';
+import { VueDraggable } from 'vue-draggable-plus';
+
+const editorStore=useEditorStore()
+
+const materialList=ref(
+  (Object.keys(componentConfig) as ComponentType[]).map(type=>({
+    type,
+    label:componentConfig[type].label
+  }))
+)
 </script>
 
 <style scoped>
@@ -44,5 +66,7 @@ const materialList=[
   min-width: 0;
   overflow: auto;
   background: #999;
+  display: flex;
+  flex-direction: column;
 }
 </style>

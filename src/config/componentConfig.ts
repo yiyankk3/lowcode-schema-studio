@@ -9,6 +9,7 @@ interface ComponentConfigItem{
   defaultProps:Record<string,unknown>
 }
 
+// 出厂设置表
 export const componentConfig:Record<ComponentType,ComponentConfigItem>={
   Text:{
     label:'文本',
