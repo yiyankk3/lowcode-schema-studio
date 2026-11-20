@@ -28,14 +28,21 @@ export const useEditorStore=defineStore('editor',()=>{
     list.splice(index,1)
     list.splice(index,0,createComponent(type))
   }
+
   const removeComponent=()=>{
     
   }
-  const moveComponent=()=>{
 
+  const moveComponent=(from:number,to:number)=>{
+    const list=schema.value.components
+    const [moved]=list.splice(from,1)
+    list.splice(to,0,moved)
   }
-  const updateComponentProps=()=>{
-
+  
+  const updateComponentProps=(id:string,patch:Record<string,unknown>)=>{
+    const component=schema.value.components.find(c=>c.id===id)
+    if(!component) return 
+    Object.assign(component.props,patch)
   }
   const loadSchema=()=>{
 

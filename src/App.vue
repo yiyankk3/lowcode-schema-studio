@@ -18,12 +18,14 @@
     <main class="canva">
       <CanvasRenderer 
       v-model="editorStore.schema.components" 
+      v-model:selected-id="editorStore.selectedId"
       :editable="true"
       @component-add="(type,index)=>editorStore.addComponent(type,index)"
+      @component-move="(from,to)=>{editorStore.moveComponent(from,to)}"
       />
     </main>
     <aside class="attribute">
-      <p>未选中组件</p>
+      <AttributionPanel/>
     </aside>
   </div>
 </template>
@@ -35,6 +37,7 @@ import type { ComponentType } from './types/schema.ts';
 import { useEditorStore } from './stores/editor';
 import { ref } from 'vue';
 import { VueDraggable } from 'vue-draggable-plus';
+import AttributionPanel from './components/panel/AttributionPanel.vue';
 
 const editorStore=useEditorStore()
 
@@ -44,6 +47,8 @@ const materialList=ref(
     label:componentConfig[type].label
   }))
 )
+
+
 </script>
 
 <style scoped>
