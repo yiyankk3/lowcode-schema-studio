@@ -6,9 +6,9 @@ import CardWidget from "../components/widgets/CardWidget.vue";
 import type { ComponentType } from "../types/schema";
 import type { Component } from "vue";
 
-export const registry:Record<ComponentType,Component>={
-  Text:TextWidget,
-  Button:ButtonWidget,
-  Picture:PictureWidget,
-  Card:CardWidget
-}
+export const registry: Record<ComponentType, Component> = {
+  Text: TextWidget,
+  Button: ButtonWidget,
+  Picture: PictureWidget,
+  Card: CardWidget,
+};

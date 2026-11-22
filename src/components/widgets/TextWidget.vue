@@ -1,12 +1,16 @@
 <template>
-  <div class="placeholder">
-    <span>文本组件</span>
-    <pre>{{ $attrs }}</pre>
+  <div :style="{ fontSize: fontSize + 'px', color, textAlign: align }">
+    {{ content }}
   </div>
 </template>
 
 <script setup lang="ts">
+defineProps<{
+  content?: string;
+  fontSize?: number;
+  color?: string;
+  align?: "left" | "center" | "right";
+}>();
 </script>
 
-<style scoped>
-</style>
+<style scoped></style>
