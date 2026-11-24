@@ -1,6 +1,8 @@
 <template>
   <div class="canvas-inner" @click="editable && (selectedId = undefined)">
-    <div v-if="!components.length" class="empty">从左侧拖入组件开始搭建</div>
+    <div v-if="!components.length && editable" class="empty">
+      从左侧拖入组件开始搭建
+    </div>
 
     <!-- 可编辑：组件可拖动 -->
     <!-- :group与物料栏同名才能跨列表互通 -->

@@ -1,15 +1,31 @@
 <template>
   <div class="all">
     <header class="topbar">
-      <el-button :disabled="!editorStore.canUndo" @click="editorStore.undo()"
-        >撤销</el-button
-      >
-      <el-button :disabled="!editorStore.canRedo" @click="editorStore.redo()"
-        >重做</el-button
-      >
+      <div class="actions">
+        <template v-if="!previewing">
+          <el-button
+            :disabled="!editorStore.canUndo"
+            @click="editorStore.undo()"
+            >撤销</el-button
+          >
+          <el-button
+            :disabled="!editorStore.canRedo"
+            @click="editorStore.redo()"
+            >重做</el-button
+          >
+        </template>
+        <el-switch
+          v-model="previewing"
+          size="large"
+          active-text="预览"
+          inactive-text="编辑"
+          width="64"
+          @change="onPreviewToggle"
+        />
+      </div>
     </header>
     <div class="content">
-      <aside class="material">
+      <aside v-if="!previewing" class="material">
         <p>物料</p>
         <!-- :group和物料栏同名editor -->
         <!-- pull:clone拖出的是副本 -->
@@ -28,11 +44,11 @@
           </div>
         </VueDraggable>
       </aside>
-      <main class="canva">
+      <main class="canva" :class="{ preview: previewing }">
         <CanvasRenderer
           v-model="editorStore.schema.components"
           v-model:selected-id="editorStore.selectedId"
-          :editable="true"
+          :editable="!previewing"
           @component-add="
             (type, index) => editorStore.addComponent(type, index)
           "
@@ -60,13 +76,17 @@ import { VueDraggable } from "vue-draggable-plus";
 import AttributionPanel from "./components/panel/AttributionPanel.vue";
 
 const editorStore = useEditorStore();
-
 const materialList = ref(
   (Object.keys(componentConfig) as ComponentType[]).map((type) => ({
     type,
     label: componentConfig[type].label,
   })),
 );
+const previewing = ref(false);
+// 把未完成的属性修改flush
+const onPreviewToggle = (val: string | number | boolean) => {
+  if (!previewing.value || val === true) editorStore.flush();
+};
 
 const isTyping = (e: KeyboardEvent) => {
   const el = e.target as HTMLElement | null;
@@ -106,9 +126,14 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
 }
 .topbar {
   display: flex;
+  justify-content: space-between;
   gap: 8px;
   padding: 8px;
   border-bottom: 1px solid #000;
+}
+.actions {
+  display: flex;
+  gap: 8px;
 }
 .content {
   display: flex;
@@ -132,5 +157,8 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
   background: #999;
   display: flex;
   flex-direction: column;
+}
+.canva.preview {
+  background: #fff;
 }
 </style>

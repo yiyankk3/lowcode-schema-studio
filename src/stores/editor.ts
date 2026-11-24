@@ -17,11 +17,12 @@ export const useEditorStore = defineStore("editor", () => {
     future: [],
   });
 
-  // 首次修改前的快照
+  // 本次连续属性修改的起点快照
   const pendingBefore = ref<PageSchema | null>(null);
   // 防抖计时器
   let timer: number | undefined;
 
+  // 500ms没走完就结束防抖会话
   const flush = () => {
     if (!pendingBefore.value) return;
     if (timer != undefined) {
@@ -112,7 +113,9 @@ export const useEditorStore = defineStore("editor", () => {
     }
     // 更新组件属性
     Object.assign(component.props, patch);
+    // 清除超时
     if (timer != undefined) clearTimeout(timer);
+    // 500ms内没有发生新的属性改动,触发flush
     timer = window.setTimeout(flush, 500);
   };
 
@@ -132,6 +135,7 @@ export const useEditorStore = defineStore("editor", () => {
     restore(history.value.future.pop()!);
   };
 
+  // pendingBefore待入栈但已经生效->可撤销
   const canUndo = computed(
     () => history.value.past.length > 0 || pendingBefore.value != null,
   );
