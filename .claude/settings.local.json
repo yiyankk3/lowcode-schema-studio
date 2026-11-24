@@ -2,7 +2,9 @@
   "permissions": {
     "allow": [
       "Bash(npx vue-tsc *)",
-      "WebSearch"
+      "WebSearch",
+      "Bash(git -C D:/project/lowcode-editor status --short)",
+      "Bash(git *)"
     ]
   }
 }

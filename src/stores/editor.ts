@@ -1,5 +1,5 @@
 import { defineStore } from "pinia";
-import { ref } from "vue";
+import { ref, computed } from "vue";
 import type { PageSchema, ComponentType } from "../types/schema";
 import { createComponent } from "../config/componentConfig";
 
@@ -17,40 +17,141 @@ export const useEditorStore = defineStore("editor", () => {
     future: [],
   });
 
+  // 首次修改前的快照
+  const pendingBefore = ref<PageSchema | null>(null);
+  // 防抖计时器
+  let timer: number | undefined;
+
+  const flush = () => {
+    if (!pendingBefore.value) return;
+    if (timer != undefined) {
+      clearTimeout(timer);
+      timer = undefined;
+    }
+    history.value.past.push(pendingBefore.value);
+    history.value.future.length = 0;
+    pendingBefore.value = null;
+  };
+
+  const cancel = () => {
+    if (timer != undefined) {
+      clearTimeout(timer);
+      timer = undefined;
+    }
+    pendingBefore.value = null;
+  };
+
+  // 深拷贝走 JSON：PageSchema,能穿透任意层 Proxy
+  const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value));
+  // 修改前保存快照,深拷贝保证历史数据不被污染
+  const snapshot = () => clone(schema.value);
+  // 修改前存快照到history
+  const commit = (before: PageSchema) => {
+    history.value.past.push(before);
+    history.value.future.length = 0;
+  };
+  // 页面渲染新PageSchema
+  const restore = (snap: PageSchema) => {
+    schema.value = clone(snap);
+    // 快照中的选中的组件没了->取消选中
+    if (
+      selectedId.value &&
+      !schema.value.components.some((c) => c.id === selectedId.value)
+    ) {
+      selectedId.value = undefined;
+    }
+  };
+
   const addComponent = (type: ComponentType, index?: number) => {
+    flush();
     const list = schema.value.components;
     // 非拖放：直接插入数组
     if (index == undefined) {
+      // 插入前的PageSchema
+      const before = snapshot();
       list.push(createComponent(type));
+      commit(before);
       return;
     }
     // 拖放组件：会自动插入不完整的对象，需要先从数组中删除，再重新插入
     list.splice(index, 1);
+    const before = snapshot();
     list.splice(index, 0, createComponent(type));
+    commit(before);
   };
 
-  const removeComponent = () => {};
+  const removeComponent = (id: string | undefined = selectedId.value) => {
+    flush();
+    if (!id) return;
+    const list = schema.value.components;
+    const index = list.findIndex((c) => c.id === id);
+    if (index == -1) return;
+    const before = snapshot();
+    list.splice(index, 1);
+    // 取消选中
+    if (selectedId.value === id) selectedId.value = undefined;
+    commit(before);
+  };
 
   const moveComponent = (from: number, to: number) => {
+    flush();
     const list = schema.value.components;
+    const before = snapshot();
     const [moved] = list.splice(from, 1);
     list.splice(to, 0, moved);
+    commit(before);
   };
 
   const updateComponentProps = (id: string, patch: Record<string, unknown>) => {
     const component = schema.value.components.find((c) => c.id === id);
     if (!component) return;
+    // 首次修改拍快照+清future
+    if (!pendingBefore.value) {
+      pendingBefore.value = snapshot();
+      history.value.future.length = 0;
+    }
+    // 更新组件属性
     Object.assign(component.props, patch);
+    if (timer != undefined) clearTimeout(timer);
+    timer = window.setTimeout(flush, 500);
   };
+
+  // 撤销：从past取，撤销前的快照加入future
+  const undo = () => {
+    flush();
+    if (!history.value.past.length) return;
+    history.value.future.push(snapshot());
+    restore(history.value.past.pop()!);
+  };
+
+  // 恢复：从future取，撤销前的快照加入past
+  const redo = () => {
+    flush();
+    if (!history.value.future.length) return;
+    history.value.past.push(snapshot());
+    restore(history.value.future.pop()!);
+  };
+
+  const canUndo = computed(
+    () => history.value.past.length > 0 || pendingBefore.value != null,
+  );
+  const canRedo = computed(() => history.value.future.length > 0);
+
   const loadSchema = () => {};
   return {
     schema,
     selectedId,
     history,
+    canUndo,
+    canRedo,
     addComponent,
     removeComponent,
     moveComponent,
     updateComponentProps,
+    undo,
+    redo,
+    flush,
+    cancel,
     loadSchema,
   };
 });

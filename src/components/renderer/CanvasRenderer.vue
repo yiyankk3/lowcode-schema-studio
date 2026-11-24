@@ -58,6 +58,8 @@ import {
 
 // 组件数组可写：由主页面传回editable字段
 const components = defineModel<ComponentSchema[]>({ required: true });
+// 选中高亮
+const selectedId = defineModel<string | undefined>("selectedId");
 defineProps<{ editable?: boolean }>();
 
 // 触发（调用父组件绑定的监听器）：会发一个component-add事件，携带（type,index）
@@ -80,9 +82,6 @@ const handleMove = (evt: SortableEvent) => {
   if (from == undefined || to == undefined || from == to) return;
   emit("component-move", from, to);
 };
-
-// 选中高亮
-const selectedId = defineModel<string | undefined>("selectedId");
 </script>
 
 <style scoped>

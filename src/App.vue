@@ -1,36 +1,52 @@
 <template>
   <div class="all">
-    <aside class="material">
-      <p>物料</p>
-      <!-- :group和物料栏同名editor -->
-      <!-- pull:clone拖出的是副本 -->
-      <!-- put:禁止被拖回物料栏 -->
-      <VueDraggable
-        v-model="materialList"
-        :group="{ name: 'editor', pull: 'clone', put: false }"
-        :sort="false"
+    <header class="topbar">
+      <el-button :disabled="!editorStore.canUndo" @click="editorStore.undo()"
+        >撤销</el-button
       >
-        <div class="materialItem" v-for="item in materialList" :key="item.type">
-          {{ item.label }}
-        </div>
-      </VueDraggable>
-    </aside>
-    <main class="canva">
-      <CanvasRenderer
-        v-model="editorStore.schema.components"
-        v-model:selected-id="editorStore.selectedId"
-        :editable="true"
-        @component-add="(type, index) => editorStore.addComponent(type, index)"
-        @component-move="
-          (from, to) => {
-            editorStore.moveComponent(from, to);
-          }
-        "
-      />
-    </main>
-    <aside class="attribute">
-      <AttributionPanel />
-    </aside>
+      <el-button :disabled="!editorStore.canRedo" @click="editorStore.redo()"
+        >重做</el-button
+      >
+    </header>
+    <div class="content">
+      <aside class="material">
+        <p>物料</p>
+        <!-- :group和物料栏同名editor -->
+        <!-- pull:clone拖出的是副本 -->
+        <!-- put:禁止被拖回物料栏 -->
+        <VueDraggable
+          v-model="materialList"
+          :group="{ name: 'editor', pull: 'clone', put: false }"
+          :sort="false"
+        >
+          <div
+            class="materialItem"
+            v-for="item in materialList"
+            :key="item.type"
+          >
+            {{ item.label }}
+          </div>
+        </VueDraggable>
+      </aside>
+      <main class="canva">
+        <CanvasRenderer
+          v-model="editorStore.schema.components"
+          v-model:selected-id="editorStore.selectedId"
+          :editable="true"
+          @component-add="
+            (type, index) => editorStore.addComponent(type, index)
+          "
+          @component-move="
+            (from, to) => {
+              editorStore.moveComponent(from, to);
+            }
+          "
+        />
+      </main>
+      <aside class="attribute">
+        <AttributionPanel />
+      </aside>
+    </div>
   </div>
 </template>
 
@@ -39,7 +55,7 @@ import CanvasRenderer from "./components/renderer/CanvasRenderer.vue";
 import { componentConfig } from "./config/componentConfig.ts";
 import type { ComponentType } from "./types/schema.ts";
 import { useEditorStore } from "./stores/editor";
-import { ref } from "vue";
+import { ref, onBeforeUnmount, onMounted } from "vue";
 import { VueDraggable } from "vue-draggable-plus";
 import AttributionPanel from "./components/panel/AttributionPanel.vue";
 
@@ -51,12 +67,53 @@ const materialList = ref(
     label: componentConfig[type].label,
   })),
 );
+
+const isTyping = (e: KeyboardEvent) => {
+  const el = e.target as HTMLElement | null;
+  // 判断焦点是否在以下情况下
+  return (
+    !!el &&
+    (el.tagName === "INPUT" ||
+      el.tagName === "TEXTAREA" ||
+      el.isContentEditable)
+  );
+};
+
+const onKeydown = (e: KeyboardEvent) => {
+  if (isTyping(e)) return;
+  // 删除选中组件
+  if (e.key === "Delete") {
+    editorStore.removeComponent();
+    return;
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLocaleLowerCase() === "z") {
+    e.preventDefault();
+    if (e.shiftKey) editorStore.redo();
+    else editorStore.undo();
+  }
+};
+
+// 监听
+onMounted(() => window.addEventListener("keydown", onKeydown));
+onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
 </script>
 
 <style scoped>
 .all {
   display: flex;
+  flex-direction: column;
   height: 100vh; /* 占满视口高度 */
+}
+.topbar {
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  border-bottom: 1px solid #000;
+}
+.content {
+  display: flex;
+  flex: 1;
+  min-height: 0;
 }
 .material {
   width: 240px;
