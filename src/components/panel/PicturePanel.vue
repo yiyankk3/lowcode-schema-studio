@@ -12,9 +12,17 @@
       <label>高度</label>
       <el-input-number v-model="height" :min="40" :max="1000" />
     </div>
-    <div>
+    <div class="row">
       <label>圆角</label>
       <el-input-number v-model="borderRadius" :min="0" :max="100" />
+    </div>
+    <div class="row">
+      <label>对齐</label>
+      <el-select v-model="align">
+        <el-option label="左对齐" value="left" />
+        <el-option label="居中对齐" value="center" />
+        <el-option label="右对齐" value="right" />
+      </el-select>
     </div>
   </div>
 </template>
@@ -46,7 +54,7 @@ const width = computed({
 });
 const height = computed({
   get: () => component.value?.props.height as number,
-  set: (v: string) => {
+  set: (v: string | undefined) => {
     if (v == null) return;
     update("height", v);
   },
@@ -57,6 +65,10 @@ const borderRadius = computed({
     if (v == null) return;
     update("borderRadius", v);
   },
+});
+const align = computed({
+  get: () => component.value?.props.align as "left" | "right" | "center",
+  set: (v: "left" | "right" | "center") => update("align", v),
 });
 </script>
 

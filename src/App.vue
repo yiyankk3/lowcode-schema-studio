@@ -22,6 +22,7 @@
           width="64"
           @change="onPreviewToggle"
         />
+        <el-button @click="exportJson">导出JSON</el-button>
       </div>
     </header>
     <div class="content">
@@ -74,14 +75,20 @@ import { useEditorStore } from "./stores/editor";
 import { ref, onBeforeUnmount, onMounted } from "vue";
 import { VueDraggable } from "vue-draggable-plus";
 import AttributionPanel from "./components/panel/AttributionPanel.vue";
+import { usePersistence } from "./composables/usePersistence.ts";
 
 const editorStore = useEditorStore();
+
+// 读档
+usePersistence();
+
 const materialList = ref(
   (Object.keys(componentConfig) as ComponentType[]).map((type) => ({
     type,
     label: componentConfig[type].label,
   })),
 );
+
 const previewing = ref(false);
 // 把未完成的属性修改flush
 const onPreviewToggle = (val: string | number | boolean) => {
@@ -116,24 +123,45 @@ const onKeydown = (e: KeyboardEvent) => {
 // 监听
 onMounted(() => window.addEventListener("keydown", onKeydown));
 onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
+
+const exportJson = () => {
+  // schema对象->JSON文本->浏览器中的二进制Blob对象->生成临时本地链接
+  const data = JSON.stringify(editorStore.schema, null, 2);
+  const blob = new Blob([data], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  // 创造一个<a>标签
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "page-schema.json";
+  // 模拟点击a标签，触发浏览器下载弹窗
+  a.click();
+  URL.revokeObjectURL(url);
+};
 </script>
 
 <style scoped>
 .all {
   display: flex;
   flex-direction: column;
-  height: 100vh; /* 占满视口高度 */
+  height: 100vh;
+  background: var(--workspace);
 }
 .topbar {
+  flex: 0 0 56px;
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 8px;
-  border-bottom: 1px solid #000;
+  gap: 16px;
+  padding: 0 20px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgba(31, 35, 41, 0.04);
+  z-index: 1;
 }
 .actions {
   display: flex;
-  gap: 8px;
+  align-items: center;
+  gap: 10px;
 }
 .content {
   display: flex;
@@ -141,24 +169,72 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
   min-height: 0;
 }
 .material {
-  width: 240px;
+  flex: 0 0 232px;
+  width: 232px;
   overflow: auto;
-  background: #aaa;
+  padding: 18px 14px;
+  background: var(--paper);
+  border-right: 1px solid var(--line);
+}
+.material > p {
+  margin: 0 4px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: var(--ink-muted);
+}
+.materialItem {
+  padding: 11px 14px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: var(--ink);
+  background: #fafbfc;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: grab;
+  user-select: none;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease,
+    background 0.15s ease;
+}
+.materialItem:hover {
+  background: var(--paper);
+  border-color: var(--el-color-primary-light-5);
+  box-shadow: 0 4px 12px rgba(47, 111, 237, 0.12);
+  transform: translateY(-1px);
+}
+.materialItem:active {
+  cursor: grabbing;
 }
 .attribute {
+  flex: 0 0 280px;
   width: 280px;
   overflow: auto;
-  border-left: 1px solid #000;
+  padding: 18px 16px;
+  background: var(--paper);
+  border-left: 1px solid var(--line);
 }
 .canva {
   flex: 1;
   min-width: 0;
   overflow: auto;
-  background: #999;
   display: flex;
   flex-direction: column;
+  padding: 28px 36px 48px;
+  background-color: var(--workspace);
+  background-image: radial-gradient(#d6d9de 1px, transparent 1px);
+  background-size: 16px 16px;
 }
 .canva.preview {
-  background: #fff;
+  padding: 0;
+  background: var(--paper);
+  background-image: none;
+}
+.canva.preview :deep(.canvas-inner) {
+  max-width: none;
+  border-radius: 0;
+  box-shadow: none;
 }
 </style>

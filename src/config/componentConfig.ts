@@ -37,13 +37,16 @@ export const componentConfig: Record<ComponentType, ComponentConfigItem> = {
       width: 240,
       height: 160,
       borderRadius: 12,
+      align: "left",
     },
   },
   Card: {
     label: "卡片",
     defaultProps: {
       title: "标题",
+      titlecolor: "#000000",
       content: "内容",
+      contentcolor: "#666666",
     },
   },
 };

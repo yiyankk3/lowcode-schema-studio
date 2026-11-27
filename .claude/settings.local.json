@@ -4,7 +4,12 @@
       "Bash(npx vue-tsc *)",
       "WebSearch",
       "Bash(git -C D:/project/lowcode-editor status --short)",
-      "Bash(git *)"
+      "Bash(git *)",
+      "Bash(npm run *)",
+      "Read(//c/Program Files/Google/Chrome/Application/**)",
+      "Read(//c/Program Files \\(x86\\)/Microsoft/Edge/Application/**)",
+      "Bash(/c/Program Files/Google/Chrome/Application/chrome.exe *)",
+      "Bash(node *)"
     ]
   }
 }

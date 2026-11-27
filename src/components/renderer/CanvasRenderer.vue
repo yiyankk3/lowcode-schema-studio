@@ -92,21 +92,53 @@ const handleMove = (evt: SortableEvent) => {
   position: relative;
   display: flex;
   flex-direction: column;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 32px;
+  background: var(--paper);
+  border-radius: 10px;
+  box-shadow:
+    0 1px 2px rgba(31, 35, 41, 0.05),
+    0 12px 32px rgba(31, 35, 41, 0.08);
 }
 .canvas-list {
   flex: 1;
 }
+.item {
+  position: relative;
+  border-radius: 6px;
+}
+.canvas-list .item:hover {
+  outline: 1px dashed var(--el-color-primary-light-5);
+  outline-offset: -1px;
+}
+.canvas-list .item.active,
+.canvas-list .item.active:hover {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: -2px;
+}
 .empty {
   position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #666;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(340px, 80%);
+  padding: 36px 20px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink-muted);
+  background: #fafbfc;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
   pointer-events: none;
 }
-.item.active {
-  outline: 2px solid #409eff;
-  outline-offset: -2px;
+.unknown {
+  padding: 10px 12px;
+  font-size: 13px;
+  color: #b26a00;
+  background: #fff8e6;
+  border: 1px dashed #f0c36d;
+  border-radius: 6px;
 }
 </style>

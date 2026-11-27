@@ -37,13 +37,6 @@ const selectedComponent = computed(() => {
     (c) => c.id === editorStore.selectedId,
   );
 });
-const handleUpdate = (key: string, raw: string) => {
-  const component = selectedComponent.value;
-  if (!component) return;
-  const current = component.props[key];
-  const value = typeof current === "number" ? Number(raw) : raw;
-  editorStore.updateComponentProps(component.id, { [key]: value });
-};
 </script>
 
 <style scoped></style>

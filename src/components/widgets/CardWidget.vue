@@ -1,14 +1,18 @@
 <template>
   <div class="card">
-    <div class="card-title">{{ title }}</div>
-    <div class="card-content">{{ content }}</div>
+    <div class="card-title" :style="{ color: titlecolor }">{{ title }}</div>
+    <div class="card-content" :style="{ color: contentcolor }">
+      {{ content }}
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 defineProps<{
   title?: string;
+  titlecolor?: string;
   content?: string;
+  contentcolor?: string;
 }>();
 </script>
 
@@ -22,8 +26,5 @@ defineProps<{
 .card-title {
   margin-bottom: 8px;
   font-weight: 600;
-}
-.card-content {
-  color: #666;
 }
 </style>

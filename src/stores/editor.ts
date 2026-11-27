@@ -1,7 +1,7 @@
 import { defineStore } from "pinia";
 import { ref, computed } from "vue";
 import type { PageSchema, ComponentType } from "../types/schema";
-import { createComponent } from "../config/componentConfig";
+import { componentConfig, createComponent } from "../config/componentConfig";
 
 export const useEditorStore = defineStore("editor", () => {
   const schema = ref<PageSchema>({
@@ -141,7 +141,28 @@ export const useEditorStore = defineStore("editor", () => {
   );
   const canRedo = computed(() => history.value.future.length > 0);
 
-  const loadSchema = () => {};
+  const loadSchema = (page: PageSchema) => {
+    if (page.version !== schema.value.version) return;
+    if (!Array.isArray(page.components)) return;
+
+    // 停止防抖操作
+    cancel();
+
+    history.value.past.length = 0;
+    history.value.future.length = 0;
+
+    // 补充组件默认属性
+    const next = clone(page);
+    for (const comp of next.components) {
+      const defaults = componentConfig[comp.type].defaultProps;
+      if (!defaults) return;
+      // 只补充缺失键
+      comp.props = { ...defaults, ...comp.props };
+    }
+
+    schema.value = next;
+    selectedId.value = undefined;
+  };
   return {
     schema,
     selectedId,
