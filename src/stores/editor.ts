@@ -2,6 +2,7 @@ import { defineStore } from "pinia";
 import { ref, computed } from "vue";
 import type { PageSchema, ComponentType } from "../types/schema";
 import { componentConfig, createComponent } from "../config/componentConfig";
+import { normalizePageSchema } from "../utils/schemaNormalize";
 
 export const useEditorStore = defineStore("editor", () => {
   const schema = ref<PageSchema>({
@@ -160,7 +161,7 @@ export const useEditorStore = defineStore("editor", () => {
       comp.props = { ...defaults, ...comp.props };
     }
 
-    schema.value = next;
+    schema.value = normalizePageSchema(page).schema;
     selectedId.value = undefined;
   };
   return {

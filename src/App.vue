@@ -92,7 +92,7 @@ const materialList = ref(
 const previewing = ref(false);
 // 把未完成的属性修改flush
 const onPreviewToggle = (val: string | number | boolean) => {
-  if (!previewing.value || val === true) editorStore.flush();
+  if (val === true) editorStore.flush();
 };
 
 const isTyping = (e: KeyboardEvent) => {
