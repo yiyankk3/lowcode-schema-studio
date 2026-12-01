@@ -13,6 +13,7 @@
             @click="editorStore.redo()"
             >重做</el-button
           >
+          <el-button type="primary" @click="showAi = true"> AI生成 </el-button>
         </template>
         <el-switch
           v-model="previewing"
@@ -64,6 +65,7 @@
         <AttributionPanel />
       </aside>
     </div>
+    <AiGenerateDialog v-model="showAi" />
   </div>
 </template>
 
@@ -76,8 +78,10 @@ import { ref, onBeforeUnmount, onMounted } from "vue";
 import { VueDraggable } from "vue-draggable-plus";
 import AttributionPanel from "./components/panel/AttributionPanel.vue";
 import { usePersistence } from "./composables/usePersistence.ts";
+import AiGenerateDialog from "./components/ai/AiGenerateDialog.vue";
 
 const editorStore = useEditorStore();
+const showAi = ref(false);
 
 // 读档
 usePersistence();

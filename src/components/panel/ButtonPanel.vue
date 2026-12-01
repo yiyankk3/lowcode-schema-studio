@@ -20,6 +20,14 @@
       <label>字号</label>
       <el-input-number v-model="fontSize" :min="12" :max="72" />
     </div>
+    <div class="row">
+      <label>对齐</label>
+      <el-select v-model="align">
+        <el-option label="左对齐" value="left" />
+        <el-option label="居中对齐" value="center" />
+        <el-option label="右对齐" value="right" />
+      </el-select>
+    </div>
   </div>
 </template>
 
@@ -67,6 +75,10 @@ const fontSize = computed({
     if (v == null) return;
     update("fontSize", v);
   },
+});
+const align = computed({
+  get: () => component.value?.props.align as "left" | "center" | "right",
+  set: (v: "left" | "center" | "right") => update("align", v),
 });
 </script>
 

@@ -164,6 +164,15 @@ export const useEditorStore = defineStore("editor", () => {
     schema.value = normalizePageSchema(page).schema;
     selectedId.value = undefined;
   };
+
+  // 把拿到的Schema渲染到画布上
+  const applySchema = (next: PageSchema) => {
+    flush();
+    const before = snapshot();
+    schema.value = next;
+    selectedId.value = undefined;
+    commit(before);
+  };
   return {
     schema,
     selectedId,
@@ -174,6 +183,7 @@ export const useEditorStore = defineStore("editor", () => {
     removeComponent,
     moveComponent,
     updateComponentProps,
+    applySchema,
     undo,
     redo,
     flush,

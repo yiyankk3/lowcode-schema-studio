@@ -84,7 +84,7 @@ const MOCK_PAGE: PageSchema = {
 const buildSystemPrompt = () =>
   [
     "你是一个低代码页面生成器，只需要输出JSON，不要解释，不要markdown围挡",
-    '结构：{"version":1,"components":[{"type":"xxx,"props":{...}}]}',
+    '结构：{"version":"1","components":[{"type":"Text","props":{...}}]}',
     "可用组件：",
     ...Object.entries(componentConfig).map(
       ([type, cfg]) =>
@@ -117,18 +117,21 @@ const callModel = async (system: string, user: string) => {
           { role: "user", content: user },
         ],
       }),
+      signal: AbortSignal.timeout(20000), // fetch 20s超时
     },
   );
+  // fetch不自动抛错，手动判断：HTTP状态码 + 执行方法拿后响应体
   if (!res.ok)
     throw new Error(`模型调用失败：${res.status} ${await res.text()}`);
+  // 拿响应体，自动把JSON转JS
   const data = await res.json();
   return (data.choices?.[0]?.message?.content as string) ?? "";
 };
 
-// 主入口：调用ai生成PageSchema
+// 主入口：调用ai生成
 export const generatePageSchema = async (description: string) => {
-  // 断网状态，导入MOCK_APGE
-  if (import.meta.env.VITE_AI_MODEL == 1) {
+  // 断网状态，导入MOCK_PAGE
+  if (import.meta.env.VITE_AI_MOCK == "1") {
     return normalizePageSchema(MOCK_PAGE);
   }
   const system = buildSystemPrompt();
@@ -140,11 +143,11 @@ export const generatePageSchema = async (description: string) => {
     // JSON解析失败：让大模型重试一次
     const repaired = await callModel(
       system,
-      `上次输出不是合法JSON，请制输出修正后的JSON：\n${text}`,
+      `上次输出不是合法JSON，用户原始需求：${description}\n上次输出\n${text}\n请只输出修正后的JSON：`,
     );
     json = JSON.parse(strip(repaired));
   }
   const result = normalizePageSchema(json);
-  if (!result.schema.components.length) throw new Error("为生成有效组件");
+  if (!result.schema.components.length) throw new Error("未生成有效组件");
   return result;
 };

@@ -26,8 +26,9 @@ export const componentConfig: Record<ComponentType, ComponentConfigItem> = {
       content: "一个按钮",
       color: "#ffffff",
       backgroundColor: "#409eff",
-      borderRadius: 12,
-      fontSize: 20,
+      borderRadius: 8,
+      fontSize: 15,
+      align: "left",
     },
   },
   Picture: {
