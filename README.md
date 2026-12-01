@@ -4,7 +4,8 @@
 
 面向有制作简易信息页需求的用户，基于 Vue 3 + TypeScript 构建，覆盖组件拖拽、属性编辑、撤销重做、自动保存、预览、JSON导出、AI生成等完整搭建流程。
 
-- 在线演示：https://lowcode-schema-studio-bx9nz18r6-iskra5.vercel.app/（境外服务器，访问需代理，演示版本点击**AI生成**按钮仅渲染模板页面）
+- 在线演示：https://lowcode-schema-studio-bx9nz18r6-iskra5.vercel.app/
+  （境外服务器，访问需代理，演示版本点击**AI生成**按钮仅渲染模板页面）
 
 ## 功能
 
@@ -76,7 +77,7 @@ npm run dev
 
 在项目根目录新建 `.env.local`
 
-````bash
+```bash
 VITE_AI_BASE_URL=https://api.deepseek.com/v1
 VITE_AI_KEY=你的key
 VITE_AI_MODEL=deepseek-flash
@@ -90,7 +91,7 @@ VITE_AI_MOCK=0
 
 ```bash
 npm run build      # 类型检查 + 生产构建
-````
+```
 
 线上部署于 Vercel：
 
